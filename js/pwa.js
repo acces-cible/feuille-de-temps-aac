@@ -1,4 +1,4 @@
-﻿/* ── PWA — Feuille de Temps Accès-Cible ─────────────────────────── */
+﻿﻿/* ── PWA — Feuille de Temps Accès-Cible ─────────────────────────── */
 (function () {
   "use strict";
 
@@ -19,7 +19,7 @@
     e.preventDefault();
     deferredPrompt = e;
     log('beforeinstallprompt RECU ✅');
-    try { localStorage.removeItem("pwa-bar-dismissed"); } catch(e2) {}
+    try { sessionStorage.removeItem("pwa-bar-dismissed"); } catch(e2) {}
     refreshBtn();
   });
 
@@ -88,7 +88,7 @@
 
     var dismissBar = el("button", { id: "pwa-dismiss-bar", type: "button", "aria-label": "Fermer le bandeau" }, "✕");
     dismissBar.addEventListener("click", function () {
-      try { localStorage.setItem("pwa-bar-dismissed", "1"); } catch(e) {}
+      try { sessionStorage.setItem("pwa-bar-dismissed", "1"); } catch(e) {}
       var b = document.getElementById("pwa-bar");
       if (b) b.hidden = true;
       document.body.classList.remove("pwa-bar-visible");
@@ -120,7 +120,7 @@
   }
 
   function isDismissed() {
-    try { return localStorage.getItem("pwa-bar-dismissed") === "1"; } catch(e) { return false; }
+    try { return sessionStorage.getItem("pwa-bar-dismissed") === "1"; } catch(e) { return false; }
   }
 
   function refreshBtn() {
@@ -350,3 +350,4 @@
   else init();
 
 })();
+
