@@ -216,6 +216,7 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
       :'';
     const _brkO=[['','—'],['0.25','15 min'],['0.5','30 min'],['0.75','45 min'],['1','1h00'],['1.25','1h15'],['1.5','1h30'],['1.75','1h45'],['2','2h00'],['2.5','2h30'],['3','3h00']];
     const _brkSel=(val)=>_brkO.map(([v,l])=>`<option value="${v}"${String(val||'')===v?' selected':''}>${l}</option>`).join('');
+    const _brkFmt=(v)=>{const f=_brkO.find(([vv])=>vv===String(v||''));return f?f[1]:(v?fmtMins(parseTime(v)):'—');};
     const realColsTd=isAdmin
       ?`<td><input type="text" class="time-input" style="width:72px;background:#fff7ed;border-color:#fdba74" placeholder="—" value="${(row.realStart||'').replace(/"/g,'&quot;')}"
           onchange="saveRealHours('${empId}','${period.key}',${i},'realStart',this.value)" title="Heure d'arrivée réelle (paie)"/></td>
@@ -235,15 +236,15 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
         </td>`
       :'';
     if(locked){
-      const hasCorr=(row.realStart&&row.realStart!==row.start)||(row.realEnd&&row.realEnd!==row.end);
+      const hasCorr=(row.realStart&&row.realStart!==row.start)||(row.realEnd&&row.realEnd!==row.end)||(row.realLunch&&row.realLunch!==row.lunch)||(row.realPause&&row.realPause!==row.pause);
       const dispStart=hasCorr&&row.realStart
         ?`<span style="color:#ea580c;font-weight:600">${row.realStart}</span>${row.start?`<br><small style="color:#94a3b8;text-decoration:line-through">${row.start}</small>`:''}`:row.start||'—';
       const dispEnd=hasCorr&&row.realEnd
         ?`<span style="color:#ea580c;font-weight:600">${row.realEnd}</span>${row.end?`<br><small style="color:#94a3b8;text-decoration:line-through">${row.end}</small>`:''}`:row.end||'—';
       const dispLunch=row.realLunch&&row.realLunch!==row.lunch
-        ?`<span style="color:#ea580c;font-weight:600">${row.realLunch}</span>${row.lunch?`<br><small style="color:#94a3b8;text-decoration:line-through">${row.lunch}</small>`:''}`:row.lunch||'—';
+        ?`<span style="color:#ea580c;font-weight:600">${_brkFmt(row.realLunch)}</span>${row.lunch?`<br><small style="color:#94a3b8;text-decoration:line-through">${_brkFmt(row.lunch)}</small>`:''}`:_brkFmt(row.lunch);
       const dispPause=row.realPause&&row.realPause!==row.pause
-        ?`<span style="color:#ea580c;font-weight:600">${row.realPause}</span>${row.pause?`<br><small style="color:#94a3b8;text-decoration:line-through">${row.pause}</small>`:''}`:row.pause||'—';
+        ?`<span style="color:#ea580c;font-weight:600">${_brkFmt(row.realPause)}</span>${row.pause?`<br><small style="color:#94a3b8;text-decoration:line-through">${_brkFmt(row.pause)}</small>`:''}`:_brkFmt(row.pause);
       tr.innerHTML=`
         <td class="text-left pl-3 font-medium text-slate-700 text-xs">${dayLabel(d)}</td>
         <td class="mono text-sm">${dispStart}</td>
@@ -286,12 +287,12 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
       const lunchCell = tr.querySelector(`#cell-lunch-${empId}-${i}`);
       if(lunchCell){
         lunchCell.appendChild(makeBreakSelect('lunch', row.lunch, empId, period.key, i, false));
-        if(!isAdmin && row.realLunch){const d=document.createElement('div');d.style.cssText='font-size:10px;color:#ea580c;font-weight:600;margin-top:2px';d.title='Dîner corrigé par l\'admin';d.textContent='✎ '+row.realLunch;lunchCell.appendChild(d);}
+        if(!isAdmin && row.realLunch){const d=document.createElement('div');d.style.cssText='font-size:10px;color:#ea580c;font-weight:600;margin-top:2px';d.title='Dîner corrigé par l\'admin';d.textContent='✎ '+_brkFmt(row.realLunch);lunchCell.appendChild(d);}
       }
       const pauseCell = tr.querySelector(`#cell-pause-${empId}-${i}`);
       if(pauseCell){
         pauseCell.appendChild(makeBreakSelect('pause', row.pause||'', empId, period.key, i, false));
-        if(!isAdmin && row.realPause){const d=document.createElement('div');d.style.cssText='font-size:10px;color:#ea580c;font-weight:600;margin-top:2px';d.title='Pause corrigée par l\'admin';d.textContent='✎ '+row.realPause;pauseCell.appendChild(d);}
+        if(!isAdmin && row.realPause){const d=document.createElement('div');d.style.cssText='font-size:10px;color:#ea580c;font-weight:600;margin-top:2px';d.title='Pause corrigée par l\'admin';d.textContent='✎ '+_brkFmt(row.realPause);pauseCell.appendChild(d);}
       }
     }
     tbody.appendChild(tr);
