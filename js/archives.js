@@ -22,7 +22,7 @@ function archiveEditField(empId, periodKey, rowDate, field, value){
   const sumEl=document.getElementById(`arch-sum-${empId}`);
   if(sumEl){
     const tD=calcSheetDeclared(sheet);
-    const corrH=sheet.totalMinutes!==tD?` <span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Déclaré: ${fmtMins(tD)}">✏ ${fmtMins(tD)} décl.</span>`:'';
+    const corrH=sheet.totalMinutes!==tD?` <span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Déclaré: ${fmtMins(tD)}">✏ ${fmtMins(tD)} déclaré</span>`:'';
     sumEl.innerHTML=fmtMins(sheet.totalMinutes)+corrH;
   }
   save();
@@ -324,7 +324,7 @@ function renderArchives(){
       const hpTooltip=hpSources.map(s=>`${s.label}: ${fmtMins(s.mins)}`).join(' | ')+(hpSources.length?` → ×5%=${fmtMins(hpCalc)}`:'');
       return `<tr>
         <td class="text-left pl-3">${emp.name}</td>
-        <td class="total-cell" id="arch-sum-${emp.id}">${fmtMins(tot)}${archHasCorr?`<span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Déclaré: ${fmtMins(totDecl)}">✏ ${fmtMins(totDecl)} décl.</span>`:''}</td>
+        <td class="total-cell" id="arch-sum-${emp.id}">${fmtMins(tot)}${archHasCorr?`<span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Déclaré: ${fmtMins(totDecl)}">✏ ${fmtMins(totDecl)} déclaré</span>`:''}</td>
         ${hasPeriodFilter?`
           <td>
             <div class="flex items-center justify-center gap-1">
