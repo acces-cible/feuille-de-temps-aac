@@ -56,7 +56,7 @@ function logChange(empId, date, field, oldVal, newVal){
 // ================================================================
 //  VERSION — incrémentée à chaque livraison de index.html
 // ================================================================
-const APP_VERSION = 'v1.23 — 01-12-2026';
+const APP_VERSION = 'v1.24 — 01-12-2026';
 
 // ================================================================
 //  DATA SERVICE
@@ -487,6 +487,10 @@ function getOrCreateSheet(db,empId,periodKey,periodStart){
   if(!db.timesheets[key])
     db.timesheets[key]={rows:PERIOD.getDays(periodStart).map(d=>makeRow(d)),approved:false,approvedAt:null,totalMinutes:0};
   return db.timesheets[key];
+}
+function calcSheetDeclared(sheet){
+  if(!sheet) return 0;
+  return sheet.rows.reduce((sum,r)=>{ const w=calcWorked(parseTime(r.start),parseTime(r.end),parseTime(r.lunch),parseTime(r.pause)); return sum+(w||0); },0);
 }
 function calcSheetTotal(sheet){
   if(!sheet) return 0;
