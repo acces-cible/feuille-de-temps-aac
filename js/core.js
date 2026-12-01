@@ -56,7 +56,7 @@ function logChange(empId, date, field, oldVal, newVal){
 // ================================================================
 //  VERSION — incrémentée à chaque livraison de index.html
 // ================================================================
-const APP_VERSION = 'v1.24 — 01-12-2026';
+const APP_VERSION = 'v1.25 — 01-12-2026';
 
 // ================================================================
 //  DATA SERVICE
