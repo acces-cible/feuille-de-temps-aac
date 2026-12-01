@@ -524,6 +524,21 @@ function saveRealHours(empId,periodKey,rowIdx,field,value){
   const worked=calcWorked(effS,effE,parseTime(row.realLunch||row.lunch),parseTime(row.realPause||row.pause));
   const cell=document.getElementById(`row-t-${empId}-${rowIdx}`);
   if(cell) cell.textContent=worked!==null?fmtMins(worked):'—';
+  // Mettre à jour le total de semaine
+  const sheet2=DB.timesheets[key];
+  const wNum=rowIdx<7?1:2;
+  const wRows=rowIdx<7?sheet2.rows.slice(0,7):sheet2.rows.slice(7,14);
+  const wTot=wRows.reduce((s,r)=>{const w=calcWorked(parseTime(r.realStart||r.start),parseTime(r.realEnd||r.end),parseTime(r.realLunch||r.lunch),parseTime(r.realPause||r.pause));return s+(w||0);},0);
+  const wCell=document.getElementById(`week-t-${empId}-${wNum}`);
+  if(wCell) wCell.textContent=fmtMins(wTot);
+  // Mettre à jour le total du récap (déclaré + corrigé)
+  const tot2=calcSheetTotal(sheet2);
+  const totDecl2=calcSheetDeclared(sheet2);
+  const gtCell=document.getElementById(`gt-${empId}`);
+  if(gtCell){
+    const corrSpan=tot2!==totDecl2?`<span style="font-size:11px;color:#9333ea;font-weight:400;margin-left:4px" title="Déclaré par l'employé: ${fmtMins(totDecl2)}">/ ${fmtMins(totDecl2)} décl.</span>`:'';
+    gtCell.innerHTML=fmtMins(tot2)+corrSpan;
+  }
   const emp=DB.employees.find(e=>e.id===empId);
   if(emp?.airtableId && row.airtableRecordId){
     fetch('/api/syncairtable',{method:'POST',headers:{'Content-Type':'application/json'},
