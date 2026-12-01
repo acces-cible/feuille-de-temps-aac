@@ -1,4 +1,4 @@
-// ================================================================
+﻿// ================================================================
 //  ADMIN VIEW
 // ================================================================
 function renderAdmin(){
@@ -155,6 +155,8 @@ function renderOverview(period){
 
   sheets.forEach(({emp,sheet})=>{
     const tot=calcSheetTotal(sheet);
+    const totDecl=calcSheetDeclared(sheet);
+    const hasCorr=tot!==totDecl;
     const isZero=tot===0;
     const bc=isZero?(emp.partTime?'border-l-4 border-purple-400':'border-l-4 border-red-400'):'border-l-4 border-transparent';
     const card=el('div',`card mb-3 overflow-hidden ${bc}`);
@@ -174,7 +176,7 @@ function renderOverview(period){
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="mono text-sm font-semibold ${isZero?(emp.partTime?'text-purple-600':'text-red-600'):'text-slate-700'}" id="gt-${emp.id}">${fmtMins(tot)}</span>
+        <span class="mono text-sm font-semibold ${isZero?(emp.partTime?'text-purple-600':'text-red-600'):'text-slate-700'}" id="gt-${emp.id}">${fmtMins(tot)}${hasCorr?`<span style="font-size:11px;color:#9333ea;font-weight:400;margin-left:4px" title="Total déclaré par l'employé: ${fmtMins(totDecl)}">/ ${fmtMins(totDecl)} décl.</span>`:''}</span>
         <button onclick="refreshEmpFromAdmin('${emp.id}')" class="btn btn-light text-xs" style="padding:3px 6px" title="Rafraîchir depuis Airtable">🔄</button>
         <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 relative group">
           <span class="text-xs text-amber-700 font-semibold whitespace-nowrap">🎉 Férié</span>
@@ -416,3 +418,4 @@ function previewTemplate(){
   prev.textContent=v.replace(/\[Prénom\]/g,firstName(DB.employees[0]?.name||'Employé'));
   prev.classList.remove('hidden');
 }
+
