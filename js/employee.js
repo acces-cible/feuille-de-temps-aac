@@ -541,7 +541,7 @@ function saveRealHours(empId,periodKey,rowIdx,field,value){
   const totDecl2=calcSheetDeclared(sheet2);
   const gtCell=document.getElementById(`gt-${empId}`);
   if(gtCell){
-    const corrSpan=tot2!==totDecl2?`<span style="font-size:11px;color:#9333ea;font-weight:400;margin-left:4px" title="Déclaré par l'employé: ${fmtMins(totDecl2)}">/ ${fmtMins(totDecl2)} décl.</span>`:'';
+    const corrSpan=tot2!==totDecl2?`<span style="font-size:11px;color:#9333ea;font-weight:400;margin-left:4px" title="Déclaré par l'employé: ${fmtMins(totDecl2)}">/ ${fmtMins(totDecl2)} déclaré</span>`:'';
     gtCell.innerHTML=fmtMins(tot2)+corrSpan;
   }
   const emp=DB.employees.find(e=>e.id===empId);
