@@ -148,16 +148,21 @@ function renderEmpHistory(emp){
 
   const sheet=DB.timesheets[`${emp.id}_${selPeriod.key}`];
   const tot=calcSheetTotal(sheet);
+  const totDecl=calcSheetDeclared(sheet);
+  const hasCorr=tot!==totDecl;
 
-  const info=el('div','card px-4 py-3 mb-4 flex items-center justify-between');
+  const info=el('div','card px-4 py-3 mb-4 flex items-center justify-between flex-wrap gap-2');
   info.innerHTML=`
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3 flex-wrap">
       <span class="text-slate-500 text-sm">Total</span>
       <span class="mono font-bold text-xl text-blue-900">${fmtMins(tot)}</span>
+      ${hasCorr?`<span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:2px 7px;font-size:12px;font-weight:600">✏ Corrigé</span>`:``}
     </div>
-    <div>${sheet.approved
-      ?`<span class="badge-approved">✓ Approuvé</span>`
-      :`<span class="badge-pending">En attente</span>`}
+    <div class="flex flex-col items-end gap-1">
+      ${hasCorr?`<span style="font-size:12px;color:#7c3aed">Déclaré : <span class="mono">${fmtMins(totDecl)}</span></span>`:''}
+      ${sheet.approved
+        ?`<span class="badge-approved">✓ Approuvé</span>`
+        :`<span class="badge-pending">En attente</span>`}
     </div>`;
   content.appendChild(info);
 
