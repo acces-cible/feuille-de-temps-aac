@@ -148,9 +148,16 @@
     var manifestStatus = 'non vérifié';
     try {
       var mRes = await fetch('/manifest.webmanifest', { cache: 'no-store' });
-      manifestStatus = mRes.ok
-        ? 'OK (' + mRes.status + ') type=' + mRes.headers.get('content-type')
-        : 'ERREUR ' + mRes.status;
+      if (mRes.ok) {
+        var mText = await mRes.text();
+        var hasBOM = mText.charCodeAt(0) === 0xFEFF;
+        var hasId = mText.indexOf('"id"') !== -1;
+        manifestStatus = 'OK (' + mRes.status + ') type=' + mRes.headers.get('content-type')
+          + '\n  BOM: ' + (hasBOM ? '⚠️ OUI (vieux manifest en cache!)' : '✅ non')
+          + '\n  "id": ' + (hasId ? '✅ présent' : '❌ absent');
+      } else {
+        manifestStatus = 'ERREUR ' + mRes.status;
+      }
     } catch(e) { manifestStatus = 'erreur: ' + e.message; }
 
     var info = [
