@@ -1,4 +1,4 @@
-// ================================================================
+﻿// ================================================================
 //  ARCHIVE ROW ACTIONS (édition par date, depuis l'onglet Archives admin)
 // ================================================================
 const _adminNoteTimers = {};
@@ -13,14 +13,18 @@ function archiveEditField(empId, periodKey, rowDate, field, value){
   const origKey = `${empId}_${periodKey}_${rowDate}_${field}`;
   if(_archiveFieldOriginal[origKey] === undefined) _archiveFieldOriginal[origKey] = row[field] || '';
   row[field] = value;
-  const s=parseTime(row.start),e=parseTime(row.end),l=parseTime(row.lunch)||0,p=parseTime(row.pause)||0;
+  const s=parseTime(row.realStart||row.start),e=parseTime(row.realEnd||row.end),l=parseTime(row.realLunch||row.lunch)||0,p=parseTime(row.realPause||row.pause)||0;
   const worked=(s!==null&&e!==null)?Math.max(0,e-s-l-p):null;
   const totalEl=document.getElementById(`arch-total-${empId}-${rowDate}`);
   if(totalEl) totalEl.textContent=worked!==null?fmtMins(worked):'—';
   sheet.totalMinutes=calcSheetTotal(sheet);
   // Mettre à jour le total du récapitulatif en temps réel (sans attendre render())
   const sumEl=document.getElementById(`arch-sum-${empId}`);
-  if(sumEl) sumEl.textContent=fmtMins(sheet.totalMinutes);
+  if(sumEl){
+    const tD=calcSheetDeclared(sheet);
+    const corrH=sheet.totalMinutes!==tD?` <span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Déclaré: ${fmtMins(tD)}">✏ ${fmtMins(tD)} décl.</span>`:'';
+    sumEl.innerHTML=fmtMins(sheet.totalMinutes)+corrH;
+  }
   save();
   const timerKey=`arch-${empId}-${rowDate}`;
   clearTimeout(_archiveEditTimers[timerKey]);
@@ -309,6 +313,8 @@ function renderArchives(){
         const k=`${emp.id}_${p.key}`; return s+(DB.timesheets[k]?calcSheetTotal(DB.timesheets[k]):0);
       },0);
       const sheet=hasPeriodFilter?DB.timesheets[`${emp.id}_${state.archiveFilter.period}`]:null;
+      const totDecl=hasPeriodFilter&&sheet?calcSheetDeclared(sheet):tot;
+      const archHasCorr=tot!==totDecl;
       const approved=sheet?.approved;
       const hpKey=state.archiveFilter.period;
       const hpCalc=hasPeriodFilter?calcHolidayPay(emp.id,hpKey):0;
@@ -318,7 +324,7 @@ function renderArchives(){
       const hpTooltip=hpSources.map(s=>`${s.label}: ${fmtMins(s.mins)}`).join(' | ')+(hpSources.length?` → ×5%=${fmtMins(hpCalc)}`:'');
       return `<tr>
         <td class="text-left pl-3">${emp.name}</td>
-        <td class="total-cell" id="arch-sum-${emp.id}">${fmtMins(tot)}</td>
+        <td class="total-cell" id="arch-sum-${emp.id}">${fmtMins(tot)}${archHasCorr?`<span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Déclaré: ${fmtMins(totDecl)}">✏ ${fmtMins(totDecl)} décl.</span>`:''}</td>
         ${hasPeriodFilter?`
           <td>
             <div class="flex items-center justify-center gap-1">
@@ -414,7 +420,7 @@ function renderArchives(){
     const _periodCellHtml=`<div style="white-space:nowrap">${fmtShort(period.start)}</div><div style="white-space:nowrap">– ${fmtShort(period.end)}</div>`;
 
     if(sheet.approved){
-      const _hasCorr=(row.realStart&&row.realStart!==row.start)||(row.realEnd&&row.realEnd!==row.end);
+      const _hasCorr=(row.realStart&&row.realStart!==row.start)||(row.realEnd&&row.realEnd!==row.end)||(row.realLunch&&row.realLunch!==row.lunch)||(row.realPause&&row.realPause!==row.pause);
       const _dispRS=_hasCorr&&row.realStart
         ?`<span style="color:#ea580c;font-weight:600">${row.realStart}</span>${row.start?`<br><small style="color:#94a3b8;text-decoration:line-through">${row.start}</small>`:''}`:row.realStart||'—';
       const _dispRE=_hasCorr&&row.realEnd
