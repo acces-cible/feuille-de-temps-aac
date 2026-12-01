@@ -1,4 +1,4 @@
-// ================================================================
+﻿// ================================================================
 //  EMPLOYEE VIEW
 // ================================================================
 function renderEmployee(){
@@ -113,7 +113,7 @@ function renderEmpHistory(emp){
   const periods=PERIOD.list(12).slice(1);
   const periodsWithData=periods.filter(p=>{
     const sheet=DB.timesheets[`${emp.id}_${p.key}`];
-    return sheet && (calcSheetTotal(sheet)>0 || sheet.approved);
+    return !!sheet;
   });
 
   if(periodsWithData.length===0){
@@ -780,3 +780,4 @@ async function createEmpPassword(){
   showToast('Mot de passe créé! Il sera demandé à la prochaine connexion.');
   render();
 }
+
