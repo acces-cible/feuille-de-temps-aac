@@ -198,6 +198,8 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
   const tbody=document.createElement('tbody');
   const week1Total = sheet.rows.slice(0,7).reduce((s,r)=>{const w=calcWorked(parseTime(r.realStart||r.start),parseTime(r.realEnd||r.end),parseTime(r.realLunch||r.lunch),parseTime(r.realPause||r.pause));return s+(w||0);},0);
   const week2Total = sheet.rows.slice(7,14).reduce((s,r)=>{const w=calcWorked(parseTime(r.realStart||r.start),parseTime(r.realEnd||r.end),parseTime(r.realLunch||r.lunch),parseTime(r.realPause||r.pause));return s+(w||0);},0);
+  const week1Decl = sheet.rows.slice(0,7).reduce((s,r)=>{const w=calcWorked(parseTime(r.start),parseTime(r.end),parseTime(r.lunch)||0,parseTime(r.pause)||0);return s+(w||0);},0);
+  const week2Decl = sheet.rows.slice(7,14).reduce((s,r)=>{const w=calcWorked(parseTime(r.start),parseTime(r.end),parseTime(r.lunch)||0,parseTime(r.pause)||0);return s+(w||0);},0);
   const adminCols = isAdmin ? 6 : 0;
 
   sheet.rows.forEach((row,i)=>{
@@ -206,6 +208,9 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
     tr.className=isWeekend(d)?'bg-weekend':'bg-day';
     const s=parseTime(row.realStart||row.start),e=parseTime(row.realEnd||row.end),l=parseTime(row.realLunch||row.lunch),p=parseTime(row.realPause||row.pause);
     const worked=calcWorked(s,e,l,p);
+    const workedDeclRow=calcWorked(parseTime(row.start),parseTime(row.end),parseTime(row.lunch)||0,parseTime(row.pause)||0);
+    const rowHasCorrTotal=worked!==null&&workedDeclRow!==null&&worked!==workedDeclRow;
+    const rowDeclBadgeUnlocked=rowHasCorrTotal?`<span style="display:block;font-size:10px;color:#7c3aed;font-weight:600;margin-top:2px" title="Votre déclaration">✏ ${fmtMins(workedDeclRow)} déclaré</span>`:'';
     const locked=sheet.approved&&!isAdmin;
     const adminNoteTd=isAdmin
       ?`<td><div class="flex items-center gap-1">
@@ -245,13 +250,15 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
         ?`<span style="color:#ea580c;font-weight:600">${_brkFmt(row.realLunch)}</span>${row.lunch?`<br><small style="color:#94a3b8;text-decoration:line-through">${_brkFmt(row.lunch)}</small>`:''}`:_brkFmt(row.lunch);
       const dispPause=row.realPause&&row.realPause!==row.pause
         ?`<span style="color:#ea580c;font-weight:600">${_brkFmt(row.realPause)}</span>${row.pause?`<br><small style="color:#94a3b8;text-decoration:line-through">${_brkFmt(row.pause)}</small>`:''}`:_brkFmt(row.pause);
+      const workedDecl=calcWorked(parseTime(row.start),parseTime(row.end),parseTime(row.lunch)||0,parseTime(row.pause)||0);
+      const rowDeclBadge=hasCorr&&worked!==null&&workedDecl!==null&&worked!==workedDecl?`<span style="display:block;font-size:10px;color:#7c3aed;font-weight:600;margin-top:2px" title="Votre déclaration">✏ ${fmtMins(workedDecl)} déclaré</span>`:'';
       tr.innerHTML=`
         <td class="text-left pl-3 font-medium text-slate-700 text-xs">${dayLabel(d)}</td>
         <td class="mono text-sm">${dispStart}</td>
         <td class="mono text-sm">${dispLunch}</td>
         <td class="mono text-sm">${dispEnd}</td>
         <td class="mono text-sm">${dispPause}</td>
-        <td class="total-cell">${worked!==null?fmtMins(worked):'—'}</td>
+        <td class="total-cell">${worked!==null?fmtMins(worked):'—'}${rowDeclBadge}</td>
         <td class="text-xs text-slate-600">${row.notes||''}</td>
         ${adminNoteTd}`;
     } else {
@@ -269,7 +276,7 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
           onchange="commitChange('${empId}','${period.key}',${i},'end',this.value);liveCalc('${empId}','${period.key}',${i},'end',this.value)"/>
           ${!isAdmin&&row.realEnd?`<div style="font-size:10px;color:#ea580c;font-weight:600;margin-top:2px" title="Heure corrigée par l'admin">✎ ${row.realEnd}</div>`:''}</td>
         <td id="cell-pause-${empId}-${i}"></td>
-        <td class="total-cell" id="row-t-${empId}-${i}">${worked!==null?fmtMins(worked):'—'}</td>
+        <td class="total-cell" id="row-t-${empId}-${i}">${worked!==null?fmtMins(worked):'—'}${rowDeclBadgeUnlocked}</td>
         <td>
           <div class="flex items-center gap-1">
             <input id="notes-inp-${empId}-${period.key}-${i}" type="text" class="time-input" style="width:100px" placeholder="Notes…" value="${row.notes}"
@@ -299,11 +306,13 @@ function buildDesktopTable(sheet,isAdmin,empId,period){
     if(i === 6 || i === 13){
       const weekNum = i === 6 ? 1 : 2;
       const weekTotal = i === 6 ? week1Total : week2Total;
+      const weekDecl = i === 6 ? week1Decl : week2Decl;
+      const weekDeclBadge = weekTotal !== weekDecl ? `<span style="display:inline-flex;align-items:center;gap:3px;background:#f3e8ff;color:#7c3aed;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px" title="Votre déclaration: ${fmtMins(weekDecl)}">✏ ${fmtMins(weekDecl)} déclaré</span>` : '';
       const subTr = document.createElement('tr');
       subTr.className = 'subtotal-row';
       subTr.innerHTML = `
         <td class="text-left pl-3" colspan="4">Sous-total semaine ${weekNum}</td>
-        <td class="total-cell" id="week-t-${empId}-${weekNum}">${fmtMins(weekTotal)}</td>
+        <td class="total-cell" id="week-t-${empId}-${weekNum}">${fmtMins(weekTotal)}${weekDeclBadge}</td>
         <td colspan="${1 + adminCols}"></td>`;
       tbody.appendChild(subTr);
     }
