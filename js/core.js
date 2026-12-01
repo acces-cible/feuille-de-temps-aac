@@ -1,4 +1,4 @@
-// ================================================================
+﻿// ================================================================
 //  TOAST & SPINNER
 // ================================================================
 function toast(msg, type='info', duration=3500){
@@ -56,7 +56,7 @@ function logChange(empId, date, field, oldVal, newVal){
 // ================================================================
 //  VERSION — incrémentée à chaque livraison de index.html
 // ================================================================
-const APP_VERSION = 'v1.22 — 22-11-2026';
+const APP_VERSION = 'v1.23 — 01-12-2026';
 
 // ================================================================
 //  DATA SERVICE
@@ -490,7 +490,7 @@ function getOrCreateSheet(db,empId,periodKey,periodStart){
 }
 function calcSheetTotal(sheet){
   if(!sheet) return 0;
-  return sheet.rows.reduce((sum,r)=>{ const w=calcWorked(parseTime(r.start),parseTime(r.end),parseTime(r.lunch),parseTime(r.pause)); return sum+(w||0); },0);
+  return sheet.rows.reduce((sum,r)=>{ const w=calcWorked(parseTime(r.realStart||r.start),parseTime(r.realEnd||r.end),parseTime(r.realLunch||r.lunch),parseTime(r.realPause||r.pause)); return sum+(w||0); },0);
 }
 
 // ================================================================
@@ -701,4 +701,5 @@ function checkPeriodReset(){
     DB.employees.forEach(e=>{ if(e.airtableId) syncEmpPrefsToAirtable(e.id); });
   }
 }
+
 
